@@ -1,0 +1,41 @@
+/* Hide desktop-only elements */
+header, footer, .sidebar, .desktop-only, #sidebar-container {
+    display: none !important;
+}
+
+/* Make chat container fill the screen */
+body, html, #root, .app-container {
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100vw !important;
+    height: 100vh !important;
+    overflow-x: hidden !important;
+}
+
+/* Adjust chat messages for mobile readability */
+.message-bubble {
+    max-width: 92% !important;
+    font-size: 16px !important;
+    line-height: 1.5 !important;
+    border-radius: 18px !important;
+    padding: 12px 16px !important;
+    margin-bottom: 8px !important;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1) !important;
+}
+
+.message-bubble.user {
+    background-color: #007AFF !important;
+    color: white !important;
+    align-self: flex-end !important;
+}
+
+.message-bubble.ai {
+    background-color: #f0f0f0 !important;
+    color: #333 !important;
+    align-self: flex-start !important;
+}
+
+/* Ensure scrollbar doesn't interfere */
+::-webkit-scrollbar {
+    display: none;
+}
