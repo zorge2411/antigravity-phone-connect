@@ -20,6 +20,13 @@
     <string name="mode_planning">Planning</string>
     <string name="connection_error">Connection error</string>
     <string name="invalid_password">Invalid password</string>
-    <string name="notification_title">Antigravity Connected</string>
+    <string name="notification_title">Antigravity</string>
     <string name="notification_text">Connected to Antigravity session</string>
+    <!-- Notification state strings -->
+    <string name="notification_state_connected">Connected to Antigravity</string>
+    <string name="notification_state_connecting">Connecting…</string>
+    <string name="notification_state_disconnected">Disconnected</string>
+    <string name="notification_state_error">Connection error: %1$s</string>
+    <string name="notification_action_disconnect">Disconnect</string>
 </resources>
+
