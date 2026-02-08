@@ -1,0 +1,25 @@
+<resources>
+    <string name="app_name">Antigravity Phone Connect</string>
+    <string name="login_title">Connect to Antigravity</string>
+    <string name="login_password_hint">Enter password</string>
+    <string name="login_button">Connect</string>
+    <string name="login_magic_link_hint">Or use Magic Link URL</string>
+    <string name="chat_title">Antigravity Chat</string>
+    <string name="settings_title">Settings</string>
+    <string name="server_url_label">Server URL</string>
+    <string name="save_button">Save</string>
+    <string name="cancel_button">Cancel</string>
+    <string name="connected">Connected</string>
+    <string name="disconnected">Disconnected</string>
+    <string name="connecting">Connecting…</string>
+    <string name="send_message_hint">Type a message…</string>
+    <string name="send_button">Send</string>
+    <string name="stop_generation">Stop</string>
+    <string name="new_chat">New Chat</string>
+    <string name="mode_fast">Fast</string>
+    <string name="mode_planning">Planning</string>
+    <string name="connection_error">Connection error</string>
+    <string name="invalid_password">Invalid password</string>
+    <string name="notification_title">Antigravity Connected</string>
+    <string name="notification_text">Connected to Antigravity session</string>
+</resources>

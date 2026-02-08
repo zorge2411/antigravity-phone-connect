@@ -18,11 +18,13 @@
 
 Start Antigravity with the remote debugging port enabled:
 
-**Option A: Using Right-Click Context Menu (Recommended)**
+#### Option A: Using Right-Click Context Menu (Recommended)
+
 - Run `install_context_menu.bat` (Windows) or `./install_context_menu.sh` (Linux) and select **[1] Install**
 - Then right-click any project folder → **"Open with Antigravity (Debug)"** (now with visual icons!)
 
-**Option B: Manual Command**
+#### Option B: Manual Command
+
 ```bash
 antigravity . --remote-debugging-port=9000
 ```
@@ -37,17 +39,20 @@ antigravity . --remote-debugging-port=9000
 ### Step 3: Run the Server
 
 **Windows:**
-```
+
+```bash
 Double-click start_ag_phone_connect.bat
 ```
 
 **macOS / Linux:**
+
 ```bash
 chmod +x start_ag_phone_connect.sh   # First time only
 ./start_ag_phone_connect.sh
 ```
 
 The script will:
+
 - Verify Node.js and Python dependencies
 - Auto-kill any existing server on port 3000
 - **Wait for Antigravity** if it's not started yet
@@ -62,19 +67,59 @@ The script will:
 
 ---
 
+## 📱 Android Native App (Recommended)
+
+The native Android app provides a premium, responsive experience with persistent background connections.
+
+### Installation
+
+1. Download the latest `.apk` from the [Releases](https://github.com/krishnakanthb13/antigravity_phone_chat/releases) page.
+2. Install it on your phone (you may need to allow "Install from Unknown Sources").
+
+### Login Instructions
+
+There are three ways to connect the Android app to your Antigravity instance:
+
+#### 1. Auto-Discovery (New! ✨)
+
+- Ensure your phone and PC are on the same Wi-Fi network.
+- Start your Antigravity server.
+- Open the app—it will display your PC name under **Discovered Servers**.
+- Tap the server name and you're ready to go! No IP addresses needed.
+
+#### 2. Magic Link (Easiest)
+
+- When you start the server, look for the **Magic Link URL** or **QR Code** in your terminal.
+- Click the link on your phone or scan the QR code using your phone's camera.
+- The Antigravity app will open and log you in automatically!
+
+#### 3. Manual Login
+
+- **Server Address**: Enter the URL shown in your terminal (e.g., `https://192.168.1.5:3000`).
+- **Password**: Enter the `APP_PASSWORD` defined in your `.env` file.
+- Tap **Connect Now**.
+
+> 💡 **Tip:** Once logged in, the app will remember your server address for next time!
+
+---
+
 ## 🌍 NEW: Global Remote Access (Web Mode)
 
 Access your Antigravity session from **anywhere in the world** (Mobile Data, outside Wi-Fi) with secure passcode protection.
 
 ### Setup (First Time)
+
 1. **Get an ngrok Token**: Sign up for free at [ngrok.com](https://ngrok.com) and get your "Authtoken".
 2. **Automatic Configuration (Recommended)**: Simply run any launcher script. They will detect if `.env` is missing and automatically create it using `.env.example` as a template.
 3. **Manual Setup**: Alternatively, copy `.env.example` to `.env` manually and update the values:
+
    ```bash
    copy .env.example .env   # Windows
    cp .env.example .env     # Mac/Linux
    ```
+
    Update the `.env` file with your details:
+
    ```env
    NGROK_AUTHTOKEN=your_token_here
    APP_PASSWORD=your_secure_passcode
@@ -83,14 +128,16 @@ Access your Antigravity session from **anywhere in the world** (Mobile Data, out
    ```
 
 ### Usage
+
 - **Windows**: Run `start_ag_phone_connect_web.bat`
 - **Mac/Linux**: Run `./start_ag_phone_connect_web.sh`
 
-The script will launch the server and provide a **Public URL** (e.g., `https://abcd-123.ngrok-free.app`). 
+The script will launch the server and provide a **Public URL** (e.g., `https://abcd-123.ngrok-free.app`).
 
 **Two Ways to Connect:**
+
 1. **Magic Link (Easiest)**: Scan the **Magic QR Code** displayed in the terminal. It logs you in automatically!
-2. **Manual**: 
+2. **Manual**:
    - Open the URL on your phone.
    - Enter your `APP_PASSWORD` to log in.
 
@@ -103,20 +150,24 @@ The script will launch the server and provide a **Public URL** (e.g., `https://a
 For a secure connection without the browser warning icon:
 
 ### Option 1: Command Line
+
 ```bash
 node generate_ssl.js
 ```
+
 - Uses **OpenSSL** if available (includes your IP in certificate)
 - Falls back to **Node.js crypto** if OpenSSL not found
 - Creates certificates in `./certs/` directory
 
 ### Option 2: Web UI
+
 1. Start the server on HTTP
 2. Look for the yellow **"⚠️ Not Secure"** banner
 3. Click **"Enable HTTPS"** button
 4. Restart the server when prompted
 
-### After Generating:
+### After Generating
+
 1. **Restart the server** - it will automatically detect and use HTTPS.
 2. **On your phone's first visit**:
    - You'll see a security warning (normal for self-signed certs).
@@ -129,20 +180,22 @@ node generate_ssl.js
 
 Since macOS requires Automator for context menu entries, follow these steps manually:
 
-1.  Open **Automator** (Spotlight → type "Automator").
-2.  Click **File → New** and select **Quick Action**.
-3.  At the top, set:
+1. Open **Automator** (Spotlight → type "Automator").
+2. Click **File → New** and select **Quick Action**.
+3. At the top, set:
     - "Workflow receives current" → **folders**
     - "in" → **Finder**
-4.  In the left sidebar, search for **"Run Shell Script"** and drag it to the right pane.
-5.  Set "Shell" to `/bin/zsh` and "Pass input" to **as arguments**.
-6.  Paste this script:
+4. In the left sidebar, search for **"Run Shell Script"** and drag it to the right pane.
+5. Set "Shell" to `/bin/zsh` and "Pass input" to **as arguments**.
+6. Paste this script:
+
     ```bash
     cd "$1"
     antigravity . --remote-debugging-port=9000
     ```
-7.  **Save** the Quick Action with a name like `Open with Antigravity (Debug)`.
-8.  Now you can right-click any folder in Finder → **Quick Actions → Open with Antigravity (Debug)**.
+
+7. **Save** the Quick Action with a name like `Open with Antigravity (Debug)`.
+8. Now you can right-click any folder in Finder → **Quick Actions → Open with Antigravity (Debug)**.
 
 ---
 
@@ -171,10 +224,20 @@ Since macOS requires Automator for context menu entries, follow these steps manu
 ## 📂 Documentation
 
 For more technical details, check out:
+
 - [**Code Documentation**](CODE_DOCUMENTATION.md) - Architecture, Data Flow, and API.
 - [**Security Guide**](SECURITY.md) - HTTPS setup, certificate warnings, and security model.
 - [**Design Philosophy**](DESIGN_PHILOSOPHY.md) - Why it was built this way.
 - [**Contributing**](CONTRIBUTING.md) - Guidelines for developers.
+
+---
+
+### Standalone Portable Server (Experimental)
+
+If you don't want to install Node.js, you can use our Single Executable Application (SEA):
+
+1. Download `antigravity-bridge.exe` from the Releases page.
+2. Run it directly—it includes the Node.js runtime and all dependencies!
 
 ---
 

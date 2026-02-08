@@ -94,3 +94,13 @@ fun ChatWebView(
         modifier = modifier.fillMaxSize()
     )
 }
+
+/**
+ * JavaScript bridge for capturing scroll events from the WebView.
+ */
+class ChatScrollBridge(private val onScroll: (Int, Int) -> Unit) {
+    @JavascriptInterface
+    fun onScroll(scrollY: Int, contentHeight: Int) {
+        onScroll(scrollY, contentHeight)
+    }
+}

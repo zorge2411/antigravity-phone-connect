@@ -13,6 +13,7 @@ import { fileURLToPath } from 'url';
 import { dirname, join } from 'path';
 import { inspectUI } from './ui_inspector.js';
 import { execSync } from 'child_process';
+import { Bonjour } from 'bonjour-service';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -30,6 +31,8 @@ let AUTH_TOKEN = 'ag_default_token';
 let cdpConnection = null;
 let lastSnapshot = null;
 let lastSnapshotHash = null;
+let bonjour = null;
+let bonjourService = null;
 
 // Kill any existing process on the server port (prevents EADDRINUSE)
 function killPortProcess(port) {
@@ -1884,6 +1887,25 @@ async function main() {
             if (hasSSL) {
                 console.log(`💡 First time on phone? Accept the security warning to proceed.`);
             }
+
+            // Advertise service via mDNS
+            try {
+                bonjour = new Bonjour();
+                bonjourService = bonjour.publish({
+                    name: `Antigravity (${os.hostname()})`,
+                    type: 'antigravity',
+                    protocol: 'tcp',
+                    port: parseInt(SERVER_PORT),
+                    txt: {
+                        version: '1.0.0',
+                        secure: hasSSL ? 'true' : 'false',
+                        path: '/'
+                    }
+                });
+                console.log(`📶 mDNS Service advertised: _antigravity._tcp.local`);
+            } catch (err) {
+                console.warn(`⚠️  Failed to start mDNS advertising: ${err.message}`);
+            }
         });
 
         // Graceful shutdown handlers
@@ -1898,6 +1920,10 @@ async function main() {
             if (cdpConnection?.ws) {
                 cdpConnection.ws.close();
                 console.log('   CDP connection closed');
+            }
+            if (bonjour) {
+                bonjour.destroy();
+                console.log('   mDNS advertising stopped');
             }
             setTimeout(() => process.exit(0), 1000);
         };

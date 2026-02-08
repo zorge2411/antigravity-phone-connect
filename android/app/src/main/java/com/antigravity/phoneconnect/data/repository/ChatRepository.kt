@@ -7,6 +7,13 @@ import com.antigravity.phoneconnect.data.model.ConnectionState
 import kotlinx.coroutines.flow.StateFlow
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.RequestBody.Companion.toRequestBody
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.stringPreferencesKey
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -17,8 +24,43 @@ import javax.inject.Singleton
 @Singleton
 class ChatRepository @Inject constructor(
     private val apiService: ApiService,
-    private val webSocketManager: WebSocketManager
+    private val webSocketManager: WebSocketManager,
+    private val dataStore: DataStore<Preferences>
 ) {
+    private val SERVER_URL_KEY = stringPreferencesKey("server_url")
+    private val SESSION_COOKIE_KEY = stringPreferencesKey("session_cookie")
+
+    /**
+     * Get the saved server URL.
+     */
+    val savedServerUrl: Flow<String?> = dataStore.data.map { it[SERVER_URL_KEY] }
+
+    /**
+     * Get the saved session cookie.
+     */
+    val savedSessionCookie: Flow<String?> = dataStore.data.map { it[SESSION_COOKIE_KEY] }
+
+    /**
+     * Save the server URL and session cookie.
+     */
+    suspend fun saveSession(serverUrl: String, cookie: String?) {
+        dataStore.edit { preferences ->
+            preferences[SERVER_URL_KEY] = serverUrl
+            if (cookie != null) {
+                preferences[SESSION_COOKIE_KEY] = cookie
+            }
+        }
+    }
+
+    /**
+     * Clear the saved session.
+     */
+    suspend fun clearSession() {
+        dataStore.edit { preferences ->
+            preferences.remove(SERVER_URL_KEY)
+            preferences.remove(SESSION_COOKIE_KEY)
+        }
+    }
     /**
      * Connection state from WebSocket manager.
      */
