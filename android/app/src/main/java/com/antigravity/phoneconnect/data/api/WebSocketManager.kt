@@ -29,11 +29,16 @@ class WebSocketManager @Inject constructor(
 ) {
     private var webSocket: WebSocket? = null
     private var reconnectionJob: Job? = null
+    private var heartbeatJob: Job? = null
+    private var lastMessageTime = 0L
     private val scope = CoroutineScope(Dispatchers.IO)
 
     private var currentUrl: String? = null
     private var currentCookie: String? = null
     private var retryCount = 0
+
+    private val HEARTBEAT_INTERVAL = 30000L // 30s
+    private val HEARTBEAT_TIMEOUT = 45000L  // 45s
 
     private val _connectionState = MutableStateFlow<ConnectionState>(ConnectionState.Disconnected)
     val connectionState: StateFlow<ConnectionState> = _connectionState.asStateFlow()
@@ -55,6 +60,7 @@ class WebSocketManager @Inject constructor(
         val url = currentUrl ?: return
         
         _connectionState.value = ConnectionState.Connecting
+        stopHeartbeat()
 
         val request = Request.Builder()
             .url("$url/ws")
@@ -67,26 +73,55 @@ class WebSocketManager @Inject constructor(
             override fun onOpen(ws: WebSocket, response: Response) {
                 _connectionState.value = ConnectionState.Connected
                 retryCount = 0 // Reset on success
+                startHeartbeat()
             }
 
             override fun onMessage(ws: WebSocket, text: String) {
+                lastMessageTime = System.currentTimeMillis()
                 _snapshotHtml.value = text
             }
 
             override fun onClosing(ws: WebSocket, code: Int, reason: String) {
                 ws.close(code, reason)
                 _connectionState.value = ConnectionState.Disconnected
+                stopHeartbeat()
             }
 
             override fun onClosed(ws: WebSocket, code: Int, reason: String) {
                 _connectionState.value = ConnectionState.Disconnected
+                stopHeartbeat()
             }
 
             override fun onFailure(ws: WebSocket, t: Throwable, response: Response?) {
                 _connectionState.value = ConnectionState.Error(t.message ?: "Unknown error")
+                stopHeartbeat()
                 scheduleReconnection()
             }
         })
+    }
+
+    private fun startHeartbeat() {
+        heartbeatJob?.cancel()
+        lastMessageTime = System.currentTimeMillis()
+        heartbeatJob = scope.launch {
+            while (true) {
+                delay(HEARTBEAT_INTERVAL)
+                val now = System.currentTimeMillis()
+                if (now - lastMessageTime > HEARTBEAT_TIMEOUT) {
+                    _connectionState.value = ConnectionState.Error("Heartbeat timeout")
+                    webSocket?.cancel() // Hard disconnect
+                    startConnection()  // Trigger reconnect
+                    break
+                }
+                // Send ping to server
+                webSocket?.send("ping")
+            }
+        }
+    }
+
+    private fun stopHeartbeat() {
+        heartbeatJob?.cancel()
+        heartbeatJob = null
     }
 
     private fun scheduleReconnection() {
@@ -108,6 +143,7 @@ class WebSocketManager @Inject constructor(
         _connectionState.value = ConnectionState.Disconnecting
         reconnectionJob?.cancel()
         reconnectionJob = null
+        stopHeartbeat()
         webSocket?.close(1000, "Client disconnect")
         webSocket = null
         _connectionState.value = ConnectionState.Disconnected
